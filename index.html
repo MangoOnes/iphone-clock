@@ -96,13 +96,13 @@ body{
 }
 
 main{
-  position:absolute;left:5.2vw;top:48%;
+  position:absolute;left:5.2vw;top:53%;
   -webkit-transform:translateY(-50%);transform:translateY(-50%);
-  max-width:62vw;
+  max-width:66vw;
 }
 .time{
   position:relative;display:inline-block;
-  font-size:15.4vw;line-height:.9;letter-spacing:-.02em;
+  font-size:13.8vw;line-height:.9;letter-spacing:-.02em;
   -webkit-transition:font-size .9s cubic-bezier(.34,.9,.3,1);
   transition:font-size .9s cubic-bezier(.34,.9,.3,1);
   font-variant-numeric:tabular-nums;
@@ -125,8 +125,8 @@ main{
 @keyframes beat{0%{transform:scale(1);opacity:.34;}14%{transform:scale(1.22);opacity:.75;}100%{transform:scale(1);opacity:.34;}}
 
 .info{
-  display:inline-block;max-width:60vw;
-  margin-top:2.6vw;padding:2.2vw 2.8vw 2.4vw;
+  display:inline-block;max-width:66vw;line-height:1.34;
+  margin-top:2vw;padding:1.9vw 2.8vw 2vw;
   border-radius:3.2vw;
   background:rgba(18,20,34,.32);
   -webkit-backdrop-filter:blur(16px) saturate(165%);
@@ -142,14 +142,14 @@ body.collapsed .info{max-height:0;opacity:0;margin-top:0;padding-top:0;padding-b
 body.collapsed .time{font-size:19.4vw;}
 
 .date{
-  font-size:3.7vw;font-weight:300;letter-spacing:.06em;opacity:.92;
+  font-size:3.45vw;font-weight:300;letter-spacing:.06em;opacity:.92;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .date .lunar,.date .wk{font-size:2.7vw;opacity:.58;}
 
 .course{
   max-height:0;opacity:0;overflow:hidden;white-space:nowrap;
-  font-size:3.5vw;font-weight:300;letter-spacing:.03em;
+  font-size:3.25vw;font-weight:300;letter-spacing:.03em;
   -webkit-transition:max-height .5s ease,opacity .4s ease,margin-top .5s ease;
   transition:max-height .5s ease,opacity .4s ease,margin-top .5s ease;margin-top:0;
 }
@@ -162,23 +162,23 @@ body.collapsed .time{font-size:19.4vw;}
 .course.soon .tag,.course.live .tag{opacity:.75;}
 
 .sub{
-  margin-top:1.1vw;font-size:3.1vw;font-weight:300;letter-spacing:.03em;opacity:.7;
+  margin-top:.9vw;font-size:2.8vw;font-weight:300;letter-spacing:.02em;opacity:.72;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .count{
-  margin-top:.7vw;font-size:3.1vw;font-weight:300;letter-spacing:.03em;opacity:.56;
+  margin-top:.55vw;font-size:2.95vw;font-weight:300;letter-spacing:.03em;opacity:.56;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .pc{
   display:none;
-  margin-top:.7vw;font-size:2.9vw;font-weight:300;letter-spacing:.03em;opacity:.5;
+  margin-top:.55vw;font-size:2.8vw;font-weight:300;letter-spacing:.03em;opacity:.5;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .pc b{font-weight:400;color:#a9e3ff;}
 .word{
-  margin-top:1.4vw;padding-top:1.3vw;
+  margin-top:1.1vw;padding-top:1vw;
   border-top:1px solid rgba(255,255,255,.12);
-  font-size:3.0vw;font-weight:300;letter-spacing:.04em;
+  font-size:2.85vw;font-weight:300;letter-spacing:.04em;
   color:#ffd9ee;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   -webkit-animation:wf 9s ease-in-out infinite;
@@ -522,9 +522,9 @@ body.dim3{filter:brightness(.45);}
       var t = Math.round(c.temperature_2m);
       var feel = Math.round(c.apparent_temperature);
 
-      var s = (cityName ? cityName + "　" : "")
-            + (WSIGN[code] || "") + " " + (WMAP[code] || "") + " " + t + "°";
-      if (isFinite(feel)) s += "　体感 " + feel + "°";
+      var s = (cityName ? cityName + " " : "")
+            + (WSIGN[code] || "") + " " + t + "°"
+            + (isFinite(feel) ? " · 体感" + feel + "°" : "");
 
       subEl.textContent = s;
 
@@ -778,19 +778,25 @@ body.dim3{filter:brightness(.45);}
     pcUrl = localStorage.getItem("pcUrl") || "";
     pcOff = localStorage.getItem("pcOff") === "1";
   } catch (e) {}
-  /* 本地模式：页面本身就是电脑服务托管的，直接同源（端口/网段都不限） */
-  var isLanHost = /^(\d{1,3}\.){3}\d{1,3}$/.test(location.hostname) ||
-                  location.hostname === "localhost";
-  if (!pcOff && location.protocol === "http:" && isLanHost) {
+  /* 同源模式：页面自己托管在电脑上（http://IP:端口）或者自己的服务器上（宝塔域名）
+     —— 只要不是 GitHub Pages，就默认从当前域名取 /status */
+  var isGithubPages = /(^|\.)github\.io$/.test(location.hostname);
+  var canSameOrigin = !isGithubPages &&
+                      (location.protocol === "http:" || location.protocol === "https:");
+  if (!pcOff && canSameOrigin) {
     pcUrl = location.origin;
   }
+
+  /* 一次都没连通过的时候，不要显示「离线」这一行（比如页面放在别的静态站） */
+  var pcEverOk = false;
 
   function renderPC(d){
     /* 数据超过 90 秒没更新（电脑关机/断网）就按离线算 */
     if (d && d.ts && (Math.floor(new Date().getTime() / 1000) - d.ts) > 90) d = null;
+    if (d && d.online) pcEverOk = true;
     if (!d || !d.online) {
-      /* 有配置但连不上：显示离线条 */
-      if (pcUrl) {
+      /* 连通过但现在断了：显示离线条；从来没通：安静隐藏 */
+      if (pcUrl && pcEverOk) {
         pcEl.style.display = "block";
         pcEl.innerHTML = "电脑 <b>离线</b>";
       } else {
@@ -799,22 +805,17 @@ body.dim3{filter:brightness(.45);}
       mediaEl.style.display = "none";
       return;
     }
-    var bits = [];
-    if (d.battery != null) bits.push(d.battery + "%" + (d.charging ? "⚡" : ""));
-
-    /* 正在听/看的东西优先占应用位，没有就用前台程序名 */
+    /* 只显示正在播放 / 暂停的媒体，没有就整行藏起来 */
     var m = d.media || null;
-    if (m && m.title) {
-      var line = m.title;
-      if (m.artist) line += " · " + m.artist;
-      bits.push((m.playing ? "♪ " : "⏸ ") + line);
-    } else if (d.app) {
-      bits.push(String(d.app).replace(/\.exe$/i, ""));
+    if (!m || !m.title) {
+      pcEl.style.display = "none";
+      mediaEl.style.display = "none";
+      return;
     }
-
-    if (!bits.length) bits.push("在线");
+    var line = (m.playing ? "♪ " : "⏸ ") + m.title;
+    if (m.artist) line += " · " + m.artist;
     pcEl.style.display = "block";
-    pcEl.innerHTML = "电脑 " + bits.join(" · ");
+    pcEl.innerHTML = line;
     mediaEl.style.display = "none";
   }
 
