@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>字体参考</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{background:#0b0d13;color:#fff;-webkit-text-size-adjust:100%;}
+body{font-family:-apple-system,"PingFang SC",sans-serif;-webkit-user-select:none;user-select:none;}
+.head{
+  padding:3.5vw 4vw 2.5vw;font-size:3.2vw;font-weight:300;letter-spacing:.08em;color:rgba(255,255,255,.45);
+}
+.row{
+  display:-webkit-box;display:flex;-webkit-box-align:baseline;align-items:baseline;
+  padding:2.2vw 4vw;border-bottom:1px solid rgba(255,255,255,.07);
+}
+.row:active{background:rgba(255,255,255,.05);}
+.name{width:24vw;font-size:3vw;font-weight:300;letter-spacing:.12em;color:rgba(255,255,255,.5);flex-shrink:0;}
+.sample{font-size:10vw;line-height:1;font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 18px rgba(0,0,0,.8);white-space:nowrap;}
+.tip{padding:3vw 4vw;font-size:3vw;font-weight:300;color:rgba(255,255,255,.35);letter-spacing:.06em;}
+#big{
+  position:fixed;top:0;left:0;width:100%;height:100%;display:none;
+  background:rgba(6,8,14,.97);text-align:center;
+  -webkit-box-pack:center;display:none;
+}
+#big.on{display:block;}
+#big .h{font-size:11vw;font-weight:200;font-variant-numeric:tabular-nums;
+  position:absolute;top:50%;left:50%;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);
+  white-space:nowrap;text-shadow:0 4px 30px rgba(0,0,0,.9);}
+#big .n{position:absolute;bottom:8vw;left:0;width:100%;font-size:3.4vw;letter-spacing:.2em;color:rgba(255,255,255,.45);}
+</style>
+</head>
+<body>
+  <div class="head">点一行看放大的效果</div>
+
+  <div class="row" data-css='"Avenir Next","Avenir","Helvetica Neue",sans-serif' data-w="200" data-n="Avenir Next">
+    <div class="name">Avenir</div><div class="sample" style='font-family:"Avenir Next","Avenir","Helvetica Neue",sans-serif;font-weight:200'>14:32</div>
+  </div>
+
+  <div class="row" data-css='"Helvetica Neue",Helvetica,Arial,sans-serif' data-w="100" data-n="Helvetica Neue">
+    <div class="name">Helvetica</div><div class="sample" style='font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:100'>14:32</div>
+  </div>
+
+  <div class="row" data-css='"Futura","Avenir Next",sans-serif' data-w="300" data-n="Futura">
+    <div class="name">Futura</div><div class="sample" style='font-family:"Futura","Avenir Next",sans-serif;font-weight:300'>14:32</div>
+  </div>
+
+  <div class="row" data-css='"Didot","Baskerville",serif' data-w="400" data-n="Didot">
+    <div class="name">Didot</div><div class="sample" style='font-family:"Didot","Baskerville",serif;font-weight:400'>14:32</div>
+  </div>
+
+  <div class="row" data-css='"Optima","Palatino",serif' data-w="300" data-n="Optima">
+    <div class="name">Optima</div><div class="sample" style='font-family:"Optima","Palatino",serif;font-weight:300'>14:32</div>
+  </div>
+
+  <div class="row" data-css='"Courier New",monospace' data-w="400" data-n="Courier New">
+    <div class="name">Courier</div><div class="sample" style='font-family:"Courier New",monospace;font-weight:400'>14:32</div>
+  </div>
+
+  <div class="tip">这些都是 iPhone 自带字体，不用另外下载喵</div>
+
+  <div id="big"><div class="h" id="bigText">14:32</div><div class="n" id="bigName"></div></div>
+
+<script>
+(function(){
+  var big = document.getElementById("big");
+  var bigText = document.getElementById("bigText");
+  var bigName = document.getElementById("bigName");
+
+  Array.prototype.forEach.call(document.querySelectorAll(".row"), function(row){
+    row.addEventListener("click", function(){
+      bigText.style.fontFamily = row.getAttribute("data-css");
+      bigText.style.fontWeight = row.getAttribute("data-w");
+      bigName.textContent = row.getAttribute("data-n");
+      big.classList.add("on");
+    }, false);
+  });
+
+  big.addEventListener("click", function(){ big.classList.remove("on"); }, false);
+})();
+</script>
+</body>
+</html>
