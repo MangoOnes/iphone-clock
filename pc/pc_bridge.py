@@ -345,9 +345,12 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     port = 8766
-    if len(sys.argv) > 1:
+    silent = "--silent" in sys.argv
+    for a in sys.argv[1:]:
+        if a.startswith("--"):
+            continue
         try:
-            port = int(sys.argv[1])
+            port = int(a)
         except Exception:
             pass
 
@@ -380,7 +383,8 @@ def main():
         except Exception:
             pass
 
-    threading.Thread(target=open_guide, daemon=True).start()
+    if not silent:
+        threading.Thread(target=open_guide, daemon=True).start()
 
     try:
         srv.serve_forever()
