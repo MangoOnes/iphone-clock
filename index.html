@@ -201,7 +201,7 @@ body.dim3{filter:brightness(.45);}
   var IMG_DIR = "img/";
   var IMG_LIST = [];
   (function(){
-    for (var i = 1; i <= 26; i++) {
+    for (var i = 1; i <= 17; i++) {
       IMG_LIST.push(IMG_DIR + (i < 10 ? "0" + i : "" + i) + ".jpg");
     }
   })();
@@ -738,6 +738,14 @@ body.dim3{filter:brightness(.45);}
   applyFont(savedFont);
 
   loadSavedBg();
+  /* 图库自动轮换：每 20 分钟换一张；设过自定义壁纸就不动 */
+  setInterval(function(){
+    var custom = null;
+    try { custom = localStorage.getItem("clockBg"); } catch (e) {}
+    if (custom) return;
+    nextImg();
+  }, 20 * 60 * 1000);
+
   newWord();
   setInterval(newWord, 10 * 60 * 1000);
 
