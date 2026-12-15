@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#221a3a"/>
+      <stop offset="0.55" stop-color="#141026"/>
+      <stop offset="1" stop-color="#08070d"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.52" r="0.55">
+      <stop offset="0" stop-color="#b98cff" stop-opacity="0.34"/>
+      <stop offset="0.6" stop-color="#7a5cff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#halo)"/>
+
+  <!-- 猫耳 -->
+  <path d="M258 452 L338 126 L470 322 Z" fill="#ffffff"/>
+  <path d="M766 452 L686 126 L554 322 Z" fill="#ffffff"/>
+  <path d="M306 404 L356 196 L432 320 Z" fill="#241a3a"/>
+  <path d="M718 404 L668 196 L592 320 Z" fill="#241a3a"/>
+
+  <!-- 表盘 -->
+  <circle cx="512" cy="566" r="238" fill="none" stroke="#ffffff" stroke-width="18" stroke-opacity="0.92"/>
+  <circle cx="512" cy="566" r="238" fill="#ffffff" fill-opacity="0.03"/>
+
+  <!-- 刻度 -->
+  <g stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-opacity="0.5">
+    <line x1="512" y1="352" x2="512" y2="392"/>
+    <line x1="512" y1="740" x2="512" y2="700"/>
+    <line x1="298" y1="566" x2="338" y2="566"/>
+    <line x1="726" y1="566" x2="686" y2="566"/>
+  </g>
+
+  <!-- 指针 10:10 -->
+  <line x1="512" y1="566" x2="512" y2="400" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+  <line x1="512" y1="566" x2="642" y2="632" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="512" cy="566" r="17" fill="#ffffff"/>
+</svg>

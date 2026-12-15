@@ -6,6 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icon-120.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="shortcut icon" href="favicon.ico">
+<meta name="apple-mobile-web-app-title" content="桌面钟">
+<meta name="theme-color" content="#08070d">
 <title>桌面钟</title>
 <style>
 /* ============================================================
@@ -29,18 +35,32 @@ body{
   -webkit-transition:opacity .9s ease;transition:opacity .9s ease;
   opacity:0;
 }
-#bg{
-  position:absolute;top:0;right:0;width:45vw;height:100%;pointer-events:none;
-  background-size:contain;background-position:100% 50%;background-repeat:no-repeat;
-  -webkit-mask-image:-webkit-linear-gradient(left, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 7%, rgba(0,0,0,1) 24%);
-  mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 7%, rgba(0,0,0,1) 24%);
-  -webkit-transition:opacity .9s ease;transition:opacity .9s ease;
-  opacity:0;
+#bgWrap{
+  position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;
+  -webkit-transform-origin:78% 50%;transform-origin:78% 50%;
+  -webkit-transition:opacity 1.2s ease;transition:opacity 1.2s ease;
   -webkit-animation:ken 90s ease-in-out infinite alternate;
   animation:ken 90s ease-in-out infinite alternate;
 }
-@-webkit-keyframes ken{from{-webkit-transform:scale(1) translate(0,0);}to{-webkit-transform:scale(1.04) translate(-.6%,-.8%);}}
-@keyframes ken{from{transform:scale(1) translate(0,0);}to{transform:scale(1.04) translate(-.6%,-.8%);}}
+@-webkit-keyframes ken{from{-webkit-transform:scale(1) translate(0,0);}to{-webkit-transform:scale(1.035) translate(-.5%,-.6%);}}
+@keyframes ken{from{transform:scale(1) translate(0,0);}to{transform:scale(1.035) translate(-.5%,-.6%);}}
+.blurLayer{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background-size:cover;background-position:center center;background-repeat:no-repeat;
+  -webkit-filter:blur(30px) brightness(.5) saturate(1.15);
+  filter:blur(30px) brightness(.5) saturate(1.15);
+  -webkit-transform:scale(1.25);transform:scale(1.25);
+  -webkit-transition:opacity 1.4s ease;transition:opacity 1.4s ease;
+  opacity:0;
+}
+.bgLayer{
+  position:absolute;top:0;right:0;width:45vw;height:100%;
+  background-size:contain;background-position:100% 50%;background-repeat:no-repeat;
+  -webkit-mask-image:-webkit-linear-gradient(left, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 7%, rgba(0,0,0,1) 24%);
+  mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 7%, rgba(0,0,0,1) 24%);
+  -webkit-transition:opacity 1.4s ease;transition:opacity 1.4s ease;
+  opacity:0;
+}
 #glow{
   position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;
   background:radial-gradient(circle at 70% 40%, rgba(200,150,255,.24), rgba(255,150,210,.09) 40%, rgba(0,0,0,0) 64%);
@@ -125,6 +145,12 @@ body.collapsed .info{max-height:0;opacity:0;margin-top:0;padding-top:0;padding-b
   margin-top:.7vw;font-size:3.1vw;font-weight:300;letter-spacing:.03em;opacity:.56;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+.pc{
+  display:none;
+  margin-top:.7vw;font-size:2.9vw;font-weight:300;letter-spacing:.03em;opacity:.5;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pc b{font-weight:400;color:#a9e3ff;}
 .word{
   margin-top:1.4vw;padding-top:1.3vw;
   border-top:1px solid rgba(255,255,255,.12);
@@ -137,8 +163,7 @@ body.collapsed .info{max-height:0;opacity:0;margin-top:0;padding-top:0;padding-b
 @-webkit-keyframes wf{0%,100%{opacity:.62;}50%{opacity:.94;}}
 @keyframes wf{0%,100%{opacity:.62;}50%{opacity:.94;}}
 
-body.night #bgBlur{opacity:.42;}
-body.night #bg{opacity:.42;}
+body.night #bgWrap{opacity:.42;}
 body.night main{opacity:.68;}
 body.dim1{filter:brightness(.86);}
 body.dim2{filter:brightness(.66);}
@@ -163,8 +188,12 @@ body.dim3{filter:brightness(.45);}
 </style>
 </head>
 <body>
-  <div id="bgBlur"></div>
-  <div id="bg"></div>
+  <div id="bgWrap">
+    <div class="blurLayer" id="bgBlur"></div>
+    <div class="bgLayer" id="bg"></div>
+    <div class="blurLayer" id="bgBlur2"></div>
+    <div class="bgLayer" id="bg2"></div>
+  </div>
   <div id="glow"></div>
   <div id="shade"></div>
 
@@ -175,6 +204,7 @@ body.dim3{filter:brightness(.45);}
       <div class="course" id="course"></div>
       <div class="sub" id="sub">&nbsp;</div>
       <div class="count" id="count">&nbsp;</div>
+      <div class="pc" id="pc"></div>
       <div class="word" id="word">&nbsp;</div>
     </div>
   </main>
@@ -184,6 +214,8 @@ body.dim3{filter:brightness(.45);}
     <button id="btnNext">下一张</button>
     <button id="btnFont">字体</button>
     <button id="btnDim">亮度</button>
+    <button id="btnPC">连接电脑</button>
+    <button id="btnLock">电脑锁屏</button>
     <div class="hint" id="status"></div>
     <div class="hint" id="hint">长按屏幕呼出此面板</div>
   </div>
@@ -211,9 +243,9 @@ body.dim3{filter:brightness(.45);}
 
   // 字体方案（全部是 iOS 内置字体，不用加载）
   var FONTS = [
+    {n:"Futura",    css:'"Futura","Avenir Next",sans-serif',                  w:"300"},
     {n:"Avenir",    css:'"Avenir Next","Avenir","Helvetica Neue",sans-serif', w:"200"},
     {n:"Helvetica", css:'"Helvetica Neue",Helvetica,Arial,sans-serif',        w:"100"},
-    {n:"Futura",    css:'"Futura","Avenir Next",sans-serif',                  w:"300"},
     {n:"Didot",     css:'"Didot","Baskerville",serif',                        w:"400"},
     {n:"Optima",    css:'"Optima","Palatino",serif',                          w:"300"},
     {n:"Courier",   css:'"Courier New",monospace',                            w:"400"}
@@ -587,13 +619,20 @@ body.dim3{filter:brightness(.45);}
 
   /* ---------- 壁纸 ---------- */
   var currentImg = "";
+  var bgEl2 = document.getElementById("bg2");
+  var blurEl2 = document.getElementById("bgBlur2");
+  var front = 0;              /* 0 = 第 1 组可见，1 = 第 2 组可见 */
 
   function applyImage(url){
-    currentImg = url;
-    bgEl.style.opacity = 0;
-    blurEl.style.opacity = 0;
-    bgEl.style.backgroundImage = 'url("' + url + '")';
-    blurEl.style.backgroundImage = 'url("' + url + '")';
+    var nextBg = front ? bgEl : bgEl2;
+    var nextBlur = front ? blurEl : blurEl2;
+    var oldBg = front ? bgEl2 : bgEl;
+    var oldBlur = front ? blurEl2 : blurEl;
+
+    nextBg.style.backgroundImage = 'url("' + url + '")';
+    nextBlur.style.backgroundImage = 'url("' + url + '")';
+    nextBg.style.opacity = 0;
+    nextBlur.style.opacity = 0;
 
     var probe = new Image();
     probe.onload = function(){
@@ -601,11 +640,35 @@ body.dim3{filter:brightness(.45);}
       var h0 = probe.naturalHeight || probe.height;
       var r = h0 ? (w0 / h0) : 0.67;
       /* 竖图/方图完整显示；横图 cover 裁成右侧竖条，避免占满整屏 */
-      bgEl.style.backgroundSize = (r < 1.15) ? "contain" : "cover";
-      bgEl.style.opacity = 1;
-      blurEl.style.opacity = 1;
+      nextBg.style.backgroundSize = (r < 1.15) ? "contain" : "cover";
+
+      /* 先让新层上屏再淡入，旧层同时淡出，两图交叉溶解 */
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          nextBg.style.opacity = 1;
+          nextBlur.style.opacity = 1;
+          oldBg.style.opacity = 0;
+          oldBlur.style.opacity = 0;
+        });
+      });
+
+      front = 1 - front;
+      currentImg = url;
+      firstPaint = false;
+
+      /* 过渡结束后把已经淡出的那层清掉，省点内存 */
+      setTimeout(function(){
+        if (oldBg.style.opacity === "0" || oldBg.style.opacity === "") {
+          oldBg.style.backgroundImage = "none";
+          oldBlur.style.backgroundImage = "none";
+        }
+      }, 1900);
     };
-    probe.onerror = function(){ bgEl.style.opacity = 1; blurEl.style.opacity = .9; };
+    probe.onerror = function(){
+      nextBg.style.opacity = 1;
+      nextBlur.style.opacity = .9;
+      currentImg = url;
+    };
     probe.src = url;
   }
 
@@ -667,6 +730,69 @@ body.dim3{filter:brightness(.45);}
     reader.readAsDataURL(file);
   }
 
+  /* ---------- 电脑联动 ---------- */
+  var pcEl = document.getElementById("pc");
+  var pcUrl = "";
+  var pcTimer = null;
+
+  try { pcUrl = localStorage.getItem("pcUrl") || ""; } catch (e) {}
+  /* 本地模式：页面本身就是电脑服务托管的，直接同源 */
+  if (!pcUrl && location.protocol === "http:" && location.port === "8766") {
+    pcUrl = location.origin;
+  }
+
+  function renderPC(d){
+    if (!d || !d.online) {
+      /* 有配置但连不上：显示离线条 */
+      if (pcUrl) {
+        pcEl.style.display = "block";
+        pcEl.innerHTML = "电脑 <b>离线</b>";
+      } else {
+        pcEl.style.display = "none";
+      }
+      return;
+    }
+    var bits = [];
+    if (d.battery != null) bits.push(d.battery + "%" + (d.charging ? "⚡" : ""));
+    if (d.app) bits.push(String(d.app).replace(/\.exe$/i, ""));
+    if (!bits.length) bits.push("在线");
+    pcEl.style.display = "block";
+    pcEl.innerHTML = "电脑 " + bits.join(" · ");
+  }
+
+  function loadPC(){
+    if (!pcUrl) { pcEl.style.display = "none"; return; }
+    var x = new XMLHttpRequest();
+    try {
+      x.open("GET", pcUrl.replace(/\/+$/, "") + "/status?t=" + (new Date().getTime()), true);
+    } catch (e) { renderPC(null); return; }
+    x.timeout = 6000;
+    x.onload = function(){
+      var d = null;
+      try { d = JSON.parse(x.responseText); } catch (e) {}
+      renderPC(d);
+    };
+    x.onerror = x.ontimeout = function(){ renderPC(null); };
+    try { x.send(); } catch (e) { renderPC(null); }
+  }
+
+  function pcCmd(cmd, extra){
+    if (!pcUrl) return;
+    var x = new XMLHttpRequest();
+    try {
+      x.open("POST", pcUrl.replace(/\/+$/, "") + "/cmd", true);
+      x.setRequestHeader("Content-Type", "application/json");
+    } catch (e) { return; }
+    x.timeout = 6000;
+    x.onload = function(){
+      statusEl.textContent = x.status === 200 ? "已发送喵" : "电脑没回话";
+    };
+    x.onerror = x.ontimeout = function(){ statusEl.textContent = "电脑没回话"; };
+    var payload = {cmd: cmd};
+    if (extra) { for (var k in extra) { payload[k] = extra[k]; } }
+    try { x.send(JSON.stringify(payload)); } catch (e) {}
+  }
+
   /* ---------- 咩咩一言 ---------- */
   var wordIdx = -1;
   function newWord(){
@@ -704,6 +830,28 @@ body.dim3{filter:brightness(.45);}
   }, false);
   document.getElementById("btnDim").addEventListener("click", function(){
     cycleDim();
+  }, false);
+  document.getElementById("btnPC").addEventListener("click", function(){
+    var cur = pcUrl || ("http://" + (localStorage.getItem("pcIp") || "192.168.1.100") + ":8766");
+    var v = window.prompt("电脑端地址（端口 8766）\n留空 = 断开", cur);
+    if (v === null) return;
+    v = (v || "").replace(/\s+/g, "");
+    if (!v) {
+      pcUrl = "";
+      try { localStorage.removeItem("pcUrl"); } catch (e) {}
+      pcEl.style.display = "none";
+      statusEl.textContent = "已断开电脑";
+      return;
+    }
+    if (!/^https?:\/\//.test(v)) v = "http://" + v;
+    pcUrl = v;
+    try { localStorage.setItem("pcUrl", v); } catch (e) {}
+    statusEl.textContent = "电脑：" + v;
+    loadPC();
+  }, false);
+  document.getElementById("btnLock").addEventListener("click", function(){
+    if (!pcUrl) { statusEl.textContent = "先连接电脑"; return; }
+    pcCmd("lock");
   }, false);
   pickerEl.addEventListener("change", function(){
     handleImage(this.files && this.files[0]);
@@ -749,13 +897,13 @@ body.dim3{filter:brightness(.45);}
   applyFont(savedFont);
 
   loadSavedBg();
-  /* 图库自动轮换：每 20 分钟换一张；设过自定义壁纸就不动 */
+  /* 图库自动轮换：每 30 分钟交叉淡入换一张；设过自定义壁纸就不动 */
   setInterval(function(){
     var custom = null;
     try { custom = localStorage.getItem("clockBg"); } catch (e) {}
     if (custom) return;
     nextImg();
-  }, 20 * 60 * 1000);
+  }, 30 * 60 * 1000);
 
   newWord();
   setInterval(newWord, 10 * 60 * 1000);
@@ -768,6 +916,9 @@ body.dim3{filter:brightness(.45);}
 
   initGeo();
   setInterval(function(){ loadWeather(); loadAQI(); }, 30 * 60 * 1000);
+
+  loadPC();
+  setInterval(loadPC, 60 * 1000);
 
 })();
 </script>
