@@ -773,9 +773,15 @@ body.dim3{filter:brightness(.45);}
   var pcUrl = "";
   var pcTimer = null;
 
-  try { pcUrl = localStorage.getItem("pcUrl") || ""; } catch (e) {}
-  /* 本地模式：页面本身就是电脑服务托管的，直接同源 */
-  if (!pcUrl && location.protocol === "http:" && location.port === "8766") {
+  var pcOff = false;
+  try {
+    pcUrl = localStorage.getItem("pcUrl") || "";
+    pcOff = localStorage.getItem("pcOff") === "1";
+  } catch (e) {}
+  /* 本地模式：页面本身就是电脑服务托管的，直接同源（端口/网段都不限） */
+  var isLanHost = /^(\d{1,3}\.){3}\d{1,3}$/.test(location.hostname) ||
+                  location.hostname === "localhost";
+  if (!pcOff && location.protocol === "http:" && isLanHost) {
     pcUrl = location.origin;
   }
 
@@ -892,20 +898,31 @@ body.dim3{filter:brightness(.45);}
     cycleDim();
   }, false);
   document.getElementById("btnPC").addEventListener("click", function(){
-    var cur = pcUrl || ("http://" + (localStorage.getItem("pcIp") || "192.168.1.100") + ":8766");
-    var v = window.prompt("电脑端地址（端口 8766）\n留空 = 断开", cur);
+    var cur = pcUrl || "http://192.168.137.1:8766";
+    var v = window.prompt(
+      "电脑地址，例如 http://192.168.137.1:8766\n" +
+      "留空 = 断开\n\n" +
+      "（在 GitHub 的 https 页面里填了也连不上，\n" +
+      "iPhone 不让 https 页面访问 http 局域网地址，\n" +
+      "直接用手机打开电脑那个地址就行）", cur);
     if (v === null) return;
     v = (v || "").replace(/\s+/g, "");
     if (!v) {
       pcUrl = "";
-      try { localStorage.removeItem("pcUrl"); } catch (e) {}
+      try {
+        localStorage.removeItem("pcUrl");
+        localStorage.setItem("pcOff", "1");
+      } catch (e) {}
       pcEl.style.display = "none";
       statusEl.textContent = "已断开电脑";
       return;
     }
     if (!/^https?:\/\//.test(v)) v = "http://" + v;
     pcUrl = v;
-    try { localStorage.setItem("pcUrl", v); } catch (e) {}
+    try {
+      localStorage.setItem("pcUrl", v);
+      localStorage.removeItem("pcOff");
+    } catch (e) {}
     statusEl.textContent = "电脑：" + v;
     loadPC();
   }, false);
@@ -979,8 +996,12 @@ body.dim3{filter:brightness(.45);}
   initGeo();
   setInterval(function(){ loadWeather(); loadAQI(); }, 30 * 60 * 1000);
 
-  loadPC();
-  setInterval(loadPC, 60 * 1000);
+  /* 同源（电脑自己发的页面）= 8 秒刷一次，够实时；跨网 = 30 秒省流量 */
+  (function pcLoop(){
+    loadPC();
+    var fast = pcUrl && pcUrl.replace(/\/+$/, "") === location.origin;
+    setTimeout(pcLoop, fast ? 8000 : 30000);
+  })();
 
 })();
 </script>
