@@ -21,7 +21,10 @@
    ============================================================ */
 *{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;height:100%;overflow:hidden;background:#07090e;-webkit-text-size-adjust:100%;}
+html{position:fixed;}
 body{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  overflow:hidden;overscroll-behavior:none;
   font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;
   color:#fff;-webkit-user-select:none;user-select:none;
   -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;
@@ -45,22 +48,26 @@ body{
 @-webkit-keyframes ken{from{-webkit-transform:scale(1) translate(0,0);}to{-webkit-transform:scale(1.035) translate(-.5%,-.6%);}}
 @keyframes ken{from{transform:scale(1) translate(0,0);}to{transform:scale(1.035) translate(-.5%,-.6%);}}
 .blurLayer{
-  position:absolute;top:0;left:0;width:100%;height:100%;
-  background-size:cover;background-position:center center;background-repeat:no-repeat;
-  -webkit-filter:blur(30px) brightness(.5) saturate(1.15);
-  filter:blur(30px) brightness(.5) saturate(1.15);
+  position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;
+  -webkit-filter:blur(26px) brightness(.5) saturate(1.15);
+  filter:blur(26px) brightness(.5) saturate(1.15);
   -webkit-transform:scale(1.25);transform:scale(1.25);
-  -webkit-transition:opacity 1.4s ease;transition:opacity 1.4s ease;
+  -webkit-transition:opacity 2.2s cubic-bezier(.4,0,.2,1);transition:opacity 2.2s cubic-bezier(.4,0,.2,1);
   opacity:0;
 }
 .bgLayer{
-  position:absolute;top:0;right:0;width:45vw;height:100%;
-  background-size:contain;background-position:100% 50%;background-repeat:no-repeat;
+  position:absolute;top:0;right:0;width:45vw;height:100%;overflow:hidden;
   -webkit-mask-image:-webkit-linear-gradient(left, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 7%, rgba(0,0,0,1) 24%);
   mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 7%, rgba(0,0,0,1) 24%);
-  -webkit-transition:opacity 1.4s ease;transition:opacity 1.4s ease;
+  -webkit-transition:opacity 2.2s cubic-bezier(.4,0,.2,1);transition:opacity 2.2s cubic-bezier(.4,0,.2,1);
   opacity:0;
 }
+.blurLayer img,.bgLayer img{
+  display:block;width:100%;height:100%;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+}
+.blurLayer img{object-fit:cover;object-position:center center;}
+.bgLayer img{object-fit:contain;object-position:100% 50%;}
 #glow{
   position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;
   background:radial-gradient(circle at 70% 40%, rgba(200,150,255,.24), rgba(255,150,210,.09) 40%, rgba(0,0,0,0) 64%);
@@ -76,13 +83,15 @@ body{
 }
 
 main{
-  position:absolute;left:5.2vw;top:50%;
+  position:absolute;left:5.2vw;top:48%;
   -webkit-transform:translateY(-50%);transform:translateY(-50%);
   max-width:62vw;
 }
 .time{
   position:relative;display:inline-block;
   font-size:15.4vw;line-height:.9;letter-spacing:-.02em;
+  -webkit-transition:font-size .9s cubic-bezier(.34,.9,.3,1);
+  transition:font-size .9s cubic-bezier(.34,.9,.3,1);
   font-variant-numeric:tabular-nums;
   text-shadow:0 4px 30px rgba(0,0,0,.72), 0 0 60px rgba(170,130,255,.2);
   -webkit-animation:tb 24s ease-in-out infinite;
@@ -116,6 +125,8 @@ main{
   max-height:70vw;overflow:hidden;
 }
 body.collapsed .info{max-height:0;opacity:0;margin-top:0;padding-top:0;padding-bottom:0;border-width:0;}
+/* 收起时时间放大，整点读起来更有存在感 */
+body.collapsed .time{font-size:19.4vw;}
 
 .date{
   font-size:3.7vw;font-weight:300;letter-spacing:.06em;opacity:.92;
@@ -169,8 +180,13 @@ body.dim1{filter:brightness(.86);}
 body.dim2{filter:brightness(.66);}
 body.dim3{filter:brightness(.45);}
 
+#mask{
+  position:fixed;top:0;left:0;width:100%;height:100%;display:none;
+  background:rgba(0,0,0,0);z-index:8;
+}
+#mask.on{display:block;}
 .panel{
-  position:fixed;left:0;right:0;bottom:0;display:none;
+  position:fixed;left:0;right:0;bottom:0;display:none;z-index:9;
   padding:2.4vw 1.4vw 3vw;text-align:center;
   background:rgba(10,12,20,.93);
   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
@@ -189,10 +205,10 @@ body.dim3{filter:brightness(.45);}
 </head>
 <body>
   <div id="bgWrap">
-    <div class="blurLayer" id="bgBlur"></div>
-    <div class="bgLayer" id="bg"></div>
-    <div class="blurLayer" id="bgBlur2"></div>
-    <div class="bgLayer" id="bg2"></div>
+    <div class="blurLayer" id="bgBlur"><img alt=""></div>
+    <div class="bgLayer" id="bg"><img alt=""></div>
+    <div class="blurLayer" id="bgBlur2"><img alt=""></div>
+    <div class="bgLayer" id="bg2"><img alt=""></div>
   </div>
   <div id="glow"></div>
   <div id="shade"></div>
@@ -205,10 +221,12 @@ body.dim3{filter:brightness(.45);}
       <div class="sub" id="sub">&nbsp;</div>
       <div class="count" id="count">&nbsp;</div>
       <div class="pc" id="pc"></div>
+      <div class="pc" id="media"></div>
       <div class="word" id="word">&nbsp;</div>
     </div>
   </main>
 
+  <div id="mask"></div>
   <div class="panel" id="panel">
     <button id="btnPick">换壁纸</button>
     <button id="btnNext">下一张</button>
@@ -216,6 +234,7 @@ body.dim3{filter:brightness(.45);}
     <button id="btnDim">亮度</button>
     <button id="btnPC">连接电脑</button>
     <button id="btnLock">电脑锁屏</button>
+    <button id="btnClose">关闭</button>
     <div class="hint" id="status"></div>
     <div class="hint" id="hint">长按屏幕呼出此面板</div>
   </div>
@@ -406,7 +425,7 @@ body.dim3{filter:brightness(.45);}
     }
 
     applyDim(d);
-    maybeHourly(d);
+    maybeQuarter(d);
   }
 
   /* ---------- 课程 ---------- */
@@ -605,34 +624,49 @@ body.dim3{filter:brightness(.45);}
     else body.classList.remove("collapsed");
   }
 
-  var hourlyKey = "", hourTimer = null;
-  function maybeHourly(d){
-    if (d.getMinutes() !== 0 || d.getSeconds() >= 3) return;
-    var key = d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() + "-" + d.getHours();
-    if (key === hourlyKey) return;
-    hourlyKey = key;
+  var quarterKey = "", hourTimer = null;
+  var COLLAPSE_SEC = 60;          /* 收起持续时间 */
+  var QUARTER_MIN = 15;           /* 每 15 分钟一次：0 / 15 / 30 / 45 */
+
+  function maybeQuarter(d){
+    var m = d.getMinutes();
+    if (m % QUARTER_MIN !== 0 || d.getSeconds() >= 3) return;
+    var key = d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate() + "-" + d.getHours() + "-" + m;
+    if (key === quarterKey) return;
+    quarterKey = key;
+
     var before = collapsed;
     setCollapsed(true);
+    /* 同一拍里换壁纸、换咩咩一言，整点节奏统一 */
+    var custom = null;
+    try { custom = localStorage.getItem("clockBg"); } catch (e) {}
+    if (!custom) nextImg();
+    newWord();
+
     if (hourTimer) clearTimeout(hourTimer);
-    hourTimer = setTimeout(function(){ setCollapsed(before); hourTimer = null; }, 60000);
+    hourTimer = setTimeout(function(){ setCollapsed(before); hourTimer = null; }, COLLAPSE_SEC * 1000);
   }
 
   /* ---------- 壁纸 ---------- */
   var currentImg = "";
-  var bgEl2 = document.getElementById("bg2");
-  var blurEl2 = document.getElementById("bgBlur2");
+  var LAYERS = [
+    {box: document.getElementById("bg"),     img: document.querySelector("#bg img"),
+     blurBox: document.getElementById("bgBlur"),  blurImg: document.querySelector("#bgBlur img")},
+    {box: document.getElementById("bg2"),    img: document.querySelector("#bg2 img"),
+     blurBox: document.getElementById("bgBlur2"), blurImg: document.querySelector("#bgBlur2 img")}
+  ];
   var front = 0;              /* 0 = 第 1 组可见，1 = 第 2 组可见 */
+  var BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
+  for (var li = 0; li < LAYERS.length; li++) {
+    LAYERS[li].img.src = BLANK;
+    LAYERS[li].blurImg.src = BLANK;
+  }
+
+  /* 用 <img> + opacity 走 GPU 合成，比 background-image 重绘柔和得多 */
   function applyImage(url){
-    var nextBg = front ? bgEl : bgEl2;
-    var nextBlur = front ? blurEl : blurEl2;
-    var oldBg = front ? bgEl2 : bgEl;
-    var oldBlur = front ? blurEl2 : blurEl;
-
-    nextBg.style.backgroundImage = 'url("' + url + '")';
-    nextBlur.style.backgroundImage = 'url("' + url + '")';
-    nextBg.style.opacity = 0;
-    nextBlur.style.opacity = 0;
+    var n = 1 - front;
+    var N = LAYERS[n], O = LAYERS[front];
 
     var probe = new Image();
     probe.onload = function(){
@@ -640,35 +674,24 @@ body.dim3{filter:brightness(.45);}
       var h0 = probe.naturalHeight || probe.height;
       var r = h0 ? (w0 / h0) : 0.67;
       /* 竖图/方图完整显示；横图 cover 裁成右侧竖条，避免占满整屏 */
-      nextBg.style.backgroundSize = (r < 1.15) ? "contain" : "cover";
+      N.img.style.objectFit = (r < 1.15) ? "contain" : "cover";
+      N.img.src = url;
+      N.blurImg.src = url;
 
-      /* 先让新层上屏再淡入，旧层同时淡出，两图交叉溶解 */
+      /* 双 rAF：先让新图真的上屏，再同时改两层的透明度，形成交叉溶解 */
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){
-          nextBg.style.opacity = 1;
-          nextBlur.style.opacity = 1;
-          oldBg.style.opacity = 0;
-          oldBlur.style.opacity = 0;
+          N.box.style.opacity = 1;
+          N.blurBox.style.opacity = 1;
+          O.box.style.opacity = 0;
+          O.blurBox.style.opacity = 0;
         });
       });
 
-      front = 1 - front;
-      currentImg = url;
-      firstPaint = false;
-
-      /* 过渡结束后把已经淡出的那层清掉，省点内存 */
-      setTimeout(function(){
-        if (oldBg.style.opacity === "0" || oldBg.style.opacity === "") {
-          oldBg.style.backgroundImage = "none";
-          oldBlur.style.backgroundImage = "none";
-        }
-      }, 1900);
-    };
-    probe.onerror = function(){
-      nextBg.style.opacity = 1;
-      nextBlur.style.opacity = .9;
+      front = n;
       currentImg = url;
     };
+    probe.onerror = function(){ currentImg = url; };
     probe.src = url;
   }
 
@@ -732,6 +755,7 @@ body.dim3{filter:brightness(.45);}
 
   /* ---------- 电脑联动 ---------- */
   var pcEl = document.getElementById("pc");
+  var mediaEl = document.getElementById("media");
   var pcUrl = "";
   var pcTimer = null;
 
@@ -750,14 +774,26 @@ body.dim3{filter:brightness(.45);}
       } else {
         pcEl.style.display = "none";
       }
+      mediaEl.style.display = "none";
       return;
     }
     var bits = [];
     if (d.battery != null) bits.push(d.battery + "%" + (d.charging ? "⚡" : ""));
-    if (d.app) bits.push(String(d.app).replace(/\.exe$/i, ""));
+
+    /* 正在听/看的东西优先占应用位，没有就用前台程序名 */
+    var m = d.media || null;
+    if (m && m.title) {
+      var line = m.title;
+      if (m.artist) line += " · " + m.artist;
+      bits.push((m.playing ? "♪ " : "⏸ ") + line);
+    } else if (d.app) {
+      bits.push(String(d.app).replace(/\.exe$/i, ""));
+    }
+
     if (!bits.length) bits.push("在线");
     pcEl.style.display = "block";
     pcEl.innerHTML = "电脑 " + bits.join(" · ");
+    mediaEl.style.display = "none";
   }
 
   function loadPC(){
@@ -805,18 +841,28 @@ body.dim3{filter:brightness(.45);}
 
   /* ---------- 面板 ---------- */
   var panelOpen = false;
+  var maskEl = document.getElementById("mask");
+
   function openPanel(){
     var wk = weekIndex(new Date());
     statusEl.textContent = (inTerm(wk) ? "第 " + wk + " 周" : "假期中")
       + " · 字体 " + FONTS[fontIdx].n;
     panelEl.classList.add("on");
+    maskEl.classList.add("on");
     panelOpen = true;
-    hintEl.textContent = "长按屏幕呼出此面板";
+    hintEl.textContent = "点「关闭」或空白处收起此面板";
   }
   function closePanel(){
     panelEl.classList.remove("on");
+    maskEl.classList.remove("on");
     panelOpen = false;
   }
+
+  maskEl.addEventListener("click", function(){ closePanel(); }, false);
+  maskEl.addEventListener("touchstart", function(e){ e.stopPropagation(); }, false);
+  document.getElementById("btnClose").addEventListener("click", function(){
+    closePanel();
+  }, false);
 
   document.getElementById("btnPick").addEventListener("click", function(){
     closePanel(); pickerEl.click();
@@ -880,9 +926,18 @@ body.dim3{filter:brightness(.45);}
   document.addEventListener("touchend", function(){
     if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
   }, false);
-  document.addEventListener("touchmove", function(){
+  document.addEventListener("touchmove", function(e){
     if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
-  }, false);
+    /* 面板开着时不禁用（要能点按钮），其它情况一律锁死滚动/横滑 */
+    if (panelOpen) return;
+    if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
+    e.preventDefault();
+  }, {passive:false});
+
+  document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, false);
+  document.addEventListener("touchstart", function(e){
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, {passive:false});
 
   document.addEventListener("click", function(e){
     if (suppressClick) { suppressClick = false; return; }
@@ -897,13 +952,6 @@ body.dim3{filter:brightness(.45);}
   applyFont(savedFont);
 
   loadSavedBg();
-  /* 图库自动轮换：每 30 分钟交叉淡入换一张；设过自定义壁纸就不动 */
-  setInterval(function(){
-    var custom = null;
-    try { custom = localStorage.getItem("clockBg"); } catch (e) {}
-    if (custom) return;
-    nextImg();
-  }, 30 * 60 * 1000);
 
   newWord();
   setInterval(newWord, 10 * 60 * 1000);
