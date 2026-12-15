@@ -49,6 +49,7 @@ main{
   text-shadow:0 2px 16px rgba(0,0,0,.66);white-space:nowrap;
 }
 .date .lunar{font-size:3.1vw;opacity:.62;}
+.date .wk{font-size:3.1vw;opacity:.55;}
 /* 课程：有课展开，无课折叠 */
 .course{
   max-height:0;opacity:0;overflow:hidden;white-space:nowrap;
@@ -119,6 +120,7 @@ body.lite .course{max-height:0;opacity:0;margin-top:0;}
     <button id="btnPick">换壁纸</button>
     <button id="btnReset">默认壁纸</button>
     <button id="btnClose">关闭</button>
+    <div class="hint" id="status"></div>
     <div class="hint" id="hint">长按屏幕呼出此面板</div>
   </div>
   <input type="file" id="picker" accept="image/*">
@@ -131,6 +133,10 @@ body.lite .course{max-height:0;opacity:0;margin-top:0;}
   var TARGET_DATE = "2026-12-30T00:00:00+08:00";  // 倒计时目标
   var TARGET_LABEL = "回白沟";
   var SHOW_SECONDS = true;
+
+  // 教学周：第 1 周的周一、学期总周数
+  var SEMESTER_START = "2026-08-24";
+  var SEMESTER_WEEKS = 18;
 
   // 课表：0=周日 1=周一 ...
   var SCHEDULE = {
@@ -160,6 +166,28 @@ body.lite .course{max-height:0;opacity:0;margin-top:0;}
 
   function pad(n){ return n < 10 ? "0" + n : "" + n; }
   function toMin(t){ var p = t.split(":"); return (+p[0]) * 60 + (+p[1]); }
+
+  /* ---------- 教学周 ---------- */
+  function daySerial(d){
+    return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000);
+  }
+  function weekIndex(d){
+    var p = SEMESTER_START.split("-");
+    var start = new Date(+p[0], (+p[1]) - 1, +p[2]);
+    var days = daySerial(d) - daySerial(start);
+    if (days < 0) return 0;
+    return Math.floor(days / 7) + 1;
+  }
+  function inTerm(wk){
+    return wk >= 1 && wk <= SEMESTER_WEEKS;
+  }
+  // 单双周：课程项加 w:"odd" / "even"，不写就是每周都有
+  function courseActive(c, wk){
+    if (!c.w) return true;
+    if (c.w === "odd")  return wk % 2 === 1;
+    if (c.w === "even") return wk % 2 === 0;
+    return true;
+  }
 
   /* ---------- 农历（拿不到就静默隐藏） ---------- */
   function cnDayNum(n){
@@ -193,11 +221,14 @@ body.lite .course{max-height:0;opacity:0;margin-top:0;}
     if (t !== lastHM) { lastHM = t; hmEl.firstChild.nodeValue = t; }
     if (SHOW_SECONDS) secEl.firstChild.nodeValue = pad(d.getSeconds());
 
-    var ds = (d.getMonth() + 1) + "." + pad(d.getDate()) + "　" + WK[d.getDay()];
+    var wk = weekIndex(d);
+    var wkTag = inTerm(wk) ? '<span class="wk">　第' + wk + '周</span>' : '';
+    var ds = (d.getMonth() + 1) + "." + pad(d.getDate()) + "　" + WK[d.getDay()] + wk;
     if (ds !== lastDate) {
       lastDate = ds;
       var lu = lunarText(d);
-      dateEl.innerHTML = ds + (lu ? '<span class="lunar">　' + lu + '</span>' : '');
+      dateEl.innerHTML = (d.getMonth() + 1) + "." + pad(d.getDate()) + "　" + WK[d.getDay()]
+        + wkTag + (lu ? '<span class="lunar">　' + lu + '</span>' : '');
     }
 
     applyDim(d);
@@ -208,9 +239,21 @@ body.lite .course{max-height:0;opacity:0;margin-top:0;}
 
   function updateCourse(){
     var d = new Date();
+    var wk = weekIndex(d);
     var list = SCHEDULE[d.getDay()] || [];
     var now = d.getHours() * 60 + d.getMinutes();
     var html = "", cls = "";
+
+    // 开学前 / 放假后 → 整块收起
+    if (!inTerm(wk)) {
+      list = [];
+    } else {
+      var kept = [], k;
+      for (k = 0; k < list.length; k++) {
+        if (courseActive(list[k], wk)) kept.push(list[k]);
+      }
+      list = kept;
+    }
 
     if (list.length) {
       var cur = null, i;
@@ -349,6 +392,7 @@ body.lite .course{max-height:0;opacity:0;margin-top:0;}
   var panelEl = document.getElementById("panel");
   var pickerEl = document.getElementById("picker");
   var hintEl = document.getElementById("hint");
+  var statusEl = document.getElementById("status");
 
   function setBg(dataUrl){
     bgEl.style.backgroundImage = 'url("' + dataUrl + '")';
@@ -394,6 +438,9 @@ body.lite .course{max-height:0;opacity:0;margin-top:0;}
   var panelOpen = false;
 
   function openPanel(){
+    var wk = weekIndex(new Date());
+    statusEl.textContent = (inTerm(wk) ? "第 " + wk + " 周" : "假期中")
+      + " · 学期起 " + SEMESTER_START + " · 共 " + SEMESTER_WEEKS + " 周";
     panelEl.classList.add("on");
     panelOpen = true;
     hintEl.textContent = "长按屏幕呼出此面板";
