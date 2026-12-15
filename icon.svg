@@ -16,6 +16,7 @@
   <rect width="1024" height="1024" fill="url(#halo)"/>
 
   <!-- 猫耳 -->
+  <g transform="translate(51.2,51.2) scale(0.9)">
   <path d="M258 452 L338 126 L470 322 Z" fill="#ffffff"/>
   <path d="M766 452 L686 126 L554 322 Z" fill="#ffffff"/>
   <path d="M306 404 L356 196 L432 320 Z" fill="#241a3a"/>
@@ -37,4 +38,5 @@
   <line x1="512" y1="566" x2="512" y2="400" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
   <line x1="512" y1="566" x2="642" y2="632" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
   <circle cx="512" cy="566" r="17" fill="#ffffff"/>
+  </g>
 </svg>
