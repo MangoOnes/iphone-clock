@@ -994,12 +994,18 @@ body.dim3{filter:brightness(.45);}
   initGeo();
   setInterval(function(){ loadWeather(); loadAQI(); }, 30 * 60 * 1000);
 
-  /* 同源（电脑自己发的页面）= 8 秒刷一次，够实时；跨网 = 30 秒省流量 */
+  /* 同源（宝塔/电脑自己发的页面）= 3 秒轮询；跨网 = 30 秒省流量 */
+  var pcFast = pcUrl && pcUrl.replace(/\/+$/, "") === location.origin;
   (function pcLoop(){
     loadPC();
-    var fast = pcUrl && pcUrl.replace(/\/+$/, "") === location.origin;
-    setTimeout(pcLoop, fast ? 8000 : 30000);
+    setTimeout(pcLoop, pcFast ? 3000 : 30000);
   })();
+
+  /* 从后台切回来 / 点亮屏幕时立刻刷一次，不用等下一轮 */
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) loadPC();
+  }, false);
+  document.addEventListener("pageshow", function(){ loadPC(); }, false);
 
 })();
 </script>

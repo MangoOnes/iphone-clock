@@ -231,11 +231,29 @@ h1{margin:0 0 6px;font-size:21px;font-weight:600;letter-spacing:.5px}
 </body></html>""" % ("\n".join(rows), qr)
 
 
+# ---------------- 媒体缓存（独立线程刷新，避免拖慢推送）----------------
+def get_media():
+    with _lock:
+        hit = _cache.get("media")
+    return hit[1] if hit else None
+
+
+def media_loop(interval=3):
+    while True:
+        try:
+            v = _media()
+            with _lock:
+                _cache["media"] = (time.time(), v)
+        except Exception:
+            pass
+        time.sleep(interval)
+
+
 # ---------------- 状态汇总 ----------------
 def build_status():
     pw = cached("power", 5, _power) or {}
-    fg = cached("fg", 3, _foreground) or {}
-    md = cached("media", 6, _media)
+    fg = cached("fg", 2, _foreground) or {}
+    md = get_media()
     return {
         "online": True,
         "ts": int(time.time()),
@@ -249,27 +267,54 @@ def build_status():
 
 
 # ---------------- 推送到服务器 ----------------
-def push_loop(url, every=5):
-    """主动把状态 POST 到宝塔上的接口，电脑只出站、不开端口。"""
-    import urllib.request
+def push_loop(url, every=2):
+    """主动把状态 POST 到宝塔上的接口，复用连接，稳定 2 秒一次。"""
+    import http.client
+    import urllib.parse
 
+    u = urllib.parse.urlsplit(url)
+    host = u.hostname
+    port = u.port or (443 if u.scheme == "https" else 80)
+    path = u.path or "/"
+    if u.query:
+        path += "?" + u.query
+
+    conn = None
     fails = 0
+
     while True:
         try:
             body = json.dumps(build_status(), ensure_ascii=False).encode("utf-8")
-            req = urllib.request.Request(
-                url, data=body,
-                headers={"Content-Type": "application/json; charset=utf-8",
-                         "User-Agent": "MeowClock/1.0"})
-            with urllib.request.urlopen(req, timeout=10) as r:
-                r.read()
-            if fails:
-                print("  [推送] 已恢复")
-                fails = 0
+            if conn is None:
+                if u.scheme == "https":
+                    conn = http.client.HTTPSConnection(host, port, timeout=6)
+                else:
+                    conn = http.client.HTTPConnection(host, port, timeout=6)
+
+            conn.request("POST", path, body, {
+                "Content-Type": "application/json; charset=utf-8",
+                "User-Agent": "MeowClock/1.0",
+                "Connection": "keep-alive",
+                "Content-Length": str(len(body)),
+            })
+            resp = conn.getresponse()
+            resp.read()
+            if resp.status != 200:
+                raise RuntimeError("HTTP %s" % resp.status)
+
+            if fails >= 3:
+                print("  [推送] 已恢复", flush=True)
+            fails = 0
         except Exception as e:
             fails += 1
-            if fails == 1 or fails % 20 == 0:
-                print("  [推送] 失败 %d 次：%s" % (fails, e))
+            try:
+                if conn:
+                    conn.close()
+            except Exception:
+                pass
+            conn = None
+            if fails == 1 or fails % 30 == 0:
+                print("  [推送] 失败 %d 次：%s" % (fails, e), flush=True)
         time.sleep(every)
 
 
@@ -329,7 +374,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/status":
             return self._json(self._status())
         if path == "/media":
-            return self._json(cached("media", 6, _media) or {})
+            return self._json(get_media() or {})
         if path == "/ping":
             return self._json({"ok": True, "host": socket.gethostname()})
         if path == "/guide":
@@ -410,11 +455,13 @@ def main():
     print("  本机引导页：http://127.0.0.1:%d/guide" % port)
     print("  手机请打开上面任意一个地址（不是 GitHub 那个）")
     if push_url:
-        print("  正在推送到：%s（每 5 秒）" % push_url)
+        print("  正在推送到：%s（每 2 秒）" % push_url)
     print("")
 
+    threading.Thread(target=media_loop, args=(3,), daemon=True).start()
+
     if push_url:
-        threading.Thread(target=push_loop, args=(push_url, 5), daemon=True).start()
+        threading.Thread(target=push_loop, args=(push_url, 2), daemon=True).start()
 
     def open_guide():
         time.sleep(0.8)
