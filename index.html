@@ -49,25 +49,38 @@ body{
 @keyframes ken{from{transform:scale(1) translate(0,0);}to{transform:scale(1.035) translate(-.5%,-.6%);}}
 .blurLayer{
   position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;
-  -webkit-filter:blur(26px) brightness(.5) saturate(1.15);
-  filter:blur(26px) brightness(.5) saturate(1.15);
-  -webkit-transform:scale(1.25);transform:scale(1.25);
-  -webkit-transition:opacity 2.2s cubic-bezier(.4,0,.2,1);transition:opacity 2.2s cubic-bezier(.4,0,.2,1);
+  -webkit-filter:blur(18px) brightness(.46) saturate(1.2);
+  filter:blur(18px) brightness(.46) saturate(1.2);
+  -webkit-transform:scale(1.16);transform:scale(1.16);
+  -webkit-transition:opacity 2.6s cubic-bezier(.4,0,.2,1);transition:opacity 2.6s cubic-bezier(.4,0,.2,1);
+  -webkit-will-change:opacity;will-change:opacity;
   opacity:0;
 }
+/* 图区宽度跟着图片本身走，羽化蒙版才能精确落在图片自己的左边缘 */
 .bgLayer{
-  position:absolute;top:0;right:0;width:45vw;height:100%;overflow:hidden;
-  -webkit-mask-image:-webkit-linear-gradient(left, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 7%, rgba(0,0,0,1) 24%);
-  mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.55) 7%, rgba(0,0,0,1) 24%);
-  -webkit-transition:opacity 2.2s cubic-bezier(.4,0,.2,1);transition:opacity 2.2s cubic-bezier(.4,0,.2,1);
+  position:absolute;top:0;right:0;height:100%;max-width:45vw;
+  display:-webkit-box;display:flex;
+  -webkit-box-align:center;align-items:center;
+  -webkit-box-pack:end;justify-content:flex-end;
+  overflow:hidden;
+  -webkit-transition:opacity 2.6s cubic-bezier(.4,0,.2,1);transition:opacity 2.6s cubic-bezier(.4,0,.2,1);
+  -webkit-will-change:opacity;will-change:opacity;
   opacity:0;
 }
 .blurLayer img,.bgLayer img{
-  display:block;width:100%;height:100%;
+  display:block;
   -webkit-backface-visibility:hidden;backface-visibility:hidden;
 }
-.blurLayer img{object-fit:cover;object-position:center center;}
-.bgLayer img{object-fit:contain;object-position:100% 50%;}
+.blurLayer img{width:100%;height:100%;object-fit:cover;object-position:center center;}
+.bgLayer img{
+  width:auto;height:auto;max-width:45vw;max-height:100%;
+  -webkit-mask-image:-webkit-linear-gradient(left, rgba(0,0,0,0) 0%, rgba(0,0,0,.3) 8%, rgba(0,0,0,1) 28%);
+  mask-image:linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.3) 8%, rgba(0,0,0,1) 28%);
+}
+.bgLayer img.wide{
+  width:45vw;height:100%;max-width:none;max-height:none;
+  object-fit:cover;object-position:center center;
+}
 #glow{
   position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;
   background:radial-gradient(circle at 70% 40%, rgba(200,150,255,.24), rgba(255,150,210,.09) 40%, rgba(0,0,0,0) 64%);
@@ -674,7 +687,8 @@ body.dim3{filter:brightness(.45);}
       var h0 = probe.naturalHeight || probe.height;
       var r = h0 ? (w0 / h0) : 0.67;
       /* 竖图/方图完整显示；横图 cover 裁成右侧竖条，避免占满整屏 */
-      N.img.style.objectFit = (r < 1.15) ? "contain" : "cover";
+      /* 竖图/方图：图片按自身尺寸贴右，蒙版跟着图片边缘。横图：铺满 45vw 裁切 */
+      N.img.className = (r < 1.15) ? "" : "wide";
       N.img.src = url;
       N.blurImg.src = url;
 
