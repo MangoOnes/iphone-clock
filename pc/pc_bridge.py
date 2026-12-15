@@ -231,6 +231,48 @@ h1{margin:0 0 6px;font-size:21px;font-weight:600;letter-spacing:.5px}
 </body></html>""" % ("\n".join(rows), qr)
 
 
+# ---------------- 状态汇总 ----------------
+def build_status():
+    pw = cached("power", 5, _power) or {}
+    fg = cached("fg", 3, _foreground) or {}
+    md = cached("media", 6, _media)
+    return {
+        "online": True,
+        "ts": int(time.time()),
+        "battery": pw.get("battery"),
+        "charging": bool(pw.get("charging")),
+        "app": fg.get("app", ""),
+        "title": fg.get("title", ""),
+        "host": socket.gethostname(),
+        "media": md or None,
+    }
+
+
+# ---------------- 推送到服务器 ----------------
+def push_loop(url, every=5):
+    """主动把状态 POST 到宝塔上的接口，电脑只出站、不开端口。"""
+    import urllib.request
+
+    fails = 0
+    while True:
+        try:
+            body = json.dumps(build_status(), ensure_ascii=False).encode("utf-8")
+            req = urllib.request.Request(
+                url, data=body,
+                headers={"Content-Type": "application/json; charset=utf-8",
+                         "User-Agent": "MeowClock/1.0"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                r.read()
+            if fails:
+                print("  [推送] 已恢复")
+                fails = 0
+        except Exception as e:
+            fails += 1
+            if fails == 1 or fails % 20 == 0:
+                print("  [推送] 失败 %d 次：%s" % (fails, e))
+        time.sleep(every)
+
+
 # ---------------- HTTP ----------------
 class Handler(SimpleHTTPRequestHandler):
     server_version = "MeowClock/1.0"
@@ -274,19 +316,7 @@ class Handler(SimpleHTTPRequestHandler):
             pass
 
     def _status(self):
-        pw = cached("power", 5, _power) or {}
-        fg = cached("fg", 3, _foreground) or {}
-        md = cached("media", 6, _media)
-        return {
-            "online": True,
-            "ts": int(time.time()),
-            "battery": pw.get("battery"),
-            "charging": bool(pw.get("charging")),
-            "app": fg.get("app", ""),
-            "title": fg.get("title", ""),
-            "host": socket.gethostname(),
-            "media": md or None,
-        }
+        return build_status()
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -346,13 +376,18 @@ class Handler(SimpleHTTPRequestHandler):
 def main():
     port = 8766
     silent = "--silent" in sys.argv
-    for a in sys.argv[1:]:
-        if a.startswith("--"):
+    push_url = ""
+    args = sys.argv[1:]
+    for i, a in enumerate(args):
+        if a == "--push" and i + 1 < len(args):
+            push_url = args[i + 1]
+        elif a.startswith("--"):
             continue
-        try:
-            port = int(a)
-        except Exception:
-            pass
+        else:
+            try:
+                port = int(a)
+            except Exception:
+                pass
 
     try:
         srv = ThreadingHTTPServer(("0.0.0.0", port), Handler)
@@ -374,7 +409,12 @@ def main():
     print("  ------------------------------------------")
     print("  本机引导页：http://127.0.0.1:%d/guide" % port)
     print("  手机请打开上面任意一个地址（不是 GitHub 那个）")
+    if push_url:
+        print("  正在推送到：%s（每 5 秒）" % push_url)
     print("")
+
+    if push_url:
+        threading.Thread(target=push_loop, args=(push_url, 5), daemon=True).start()
 
     def open_guide():
         time.sleep(0.8)

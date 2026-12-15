@@ -14,5 +14,5 @@ if errorlevel 1 (
 echo.
 echo   Starting Meow Clock server...
 echo.
-python -X utf8 pc_bridge.py %1
+python -X utf8 pc_bridge.py %*
 pause

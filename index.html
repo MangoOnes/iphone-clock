@@ -786,6 +786,8 @@ body.dim3{filter:brightness(.45);}
   }
 
   function renderPC(d){
+    /* 数据超过 90 秒没更新（电脑关机/断网）就按离线算 */
+    if (d && d.ts && (Math.floor(new Date().getTime() / 1000) - d.ts) > 90) d = null;
     if (!d || !d.online) {
       /* 有配置但连不上：显示离线条 */
       if (pcUrl) {
